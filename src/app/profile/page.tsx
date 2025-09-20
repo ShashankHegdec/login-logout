@@ -1,0 +1,56 @@
+"use client";
+import axios from "axios";
+import Link from "next/link";
+import React, { useState } from "react";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
+
+export default function ProfilePage() {
+  const router = useRouter();
+  const [data, setData] = React.useState("nothing");
+
+  const logout = async () => {
+    try {
+      axios.get("/api/users/logout");
+      toast.success("logout successful");
+      router.push("/login");
+    } catch (error: any) {
+      console.log(error.message);
+      toast.error(error.message);
+    }
+  };
+  const getUserDetails = async () => {
+    const res = await axios.get("/api/users/measuser");
+    console.log(res.data);
+    setData(res.data.data._id);
+  };
+  return (
+    <div>
+      <h1>Profile</h1>
+      <hr />
+      <p>Profile page</p>
+      <h2>
+        {" "}
+        {data === "nothing" ? (
+          "Nothing"
+        ) : (
+          <Link href={`/profile/${data}`}>{data}</Link>
+        )}
+      </h2>
+      <hr />
+      <button
+        onClick={logout}
+        className="bg-blue-500 mt-4  hover:bg-blue-700 text-white font-bold py-2 rounded"
+      >
+        Logout
+      </button>
+
+      <button
+        onClick={getUserDetails}
+        className="bg-purple-500 mt-4  hover:bg-blue-700 text-white font-bold py-2 rounded"
+      >
+        GetUserdetails
+      </button>
+    </div>
+  );
+}
